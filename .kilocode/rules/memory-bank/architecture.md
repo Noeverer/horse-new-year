@@ -1,120 +1,224 @@
-# System Patterns: Next.js Starter Template
+# System Patterns: WeChat Mini Program Project
 
 ## Architecture Overview
 
 ```
-src/
-├── app/                    # Next.js App Router
-│   ├── layout.tsx          # Root layout + metadata
-│   ├── page.tsx            # Home page
-│   ├── globals.css         # Tailwind imports + global styles
-│   └── favicon.ico         # Site icon
-└── (expand as needed)
-    ├── components/         # React components (add when needed)
-    ├── lib/                # Utilities and helpers (add when needed)
-    └── db/                 # Database files (add via recipe)
+miniprogram/
+|-- config/                  # Taro configuration
+|-- src/
+|   |-- app.ts               # App entry
+|   |-- app.config.ts        # App configuration
+|   |-- app.scss             # Global styles
+|   |-- pages/               # Pages
+|   |-- components/          # Reusable components
+|   |-- services/            # API services
+|   |-- store/               # State management (add when needed)
+|   |-- utils/               # Utilities (add when needed)
 ```
 
 ## Key Design Patterns
 
-### 1. App Router Pattern
+### 1. Taro Page Pattern
 
-Uses Next.js App Router with file-based routing:
-```
-src/app/
-├── page.tsx           # Route: /
-├── about/page.tsx     # Route: /about
-├── blog/
-│   ├── page.tsx       # Route: /blog
-│   └── [slug]/page.tsx # Route: /blog/:slug
-└── api/
-    └── route.ts       # API Route: /api
-```
-
-### 2. Component Organization Pattern (When Expanding)
+Each page follows a consistent structure:
 
 ```
-src/components/
-├── ui/                # Reusable UI components (Button, Card, etc.)
-├── layout/            # Layout components (Header, Footer)
-├── sections/          # Page sections (Hero, Features, etc.)
-└── forms/             # Form components
+pages/
+|-- [pageName]/
+|   |-- index.tsx        # Page component
+|   |-- index.config.ts  # Page configuration
+|   |-- index.scss       # Page styles
 ```
 
-### 3. Server Components by Default
+Example page component:
 
-All components are Server Components unless marked with `"use client"`:
 ```tsx
-// Server Component (default) - can fetch data, access DB
-export default function Page() {
-  return <div>Server rendered</div>;
-}
+// pages/index/index.tsx
+import { View, Text } from '@tarojs/components'
+import { useDidShow, usePullDownRefresh } from '@tarojs/taro'
+import { useState } from 'react'
+import './index.scss'
 
-// Client Component - for interactivity
-"use client";
-export default function Counter() {
-  const [count, setCount] = useState(0);
-  return <button onClick={() => setCount(c => c + 1)}>{count}</button>;
+export default function Index() {
+  const [data, setData] = useState([])
+
+  useDidShow(() => {
+    // Load data when page shows
+  })
+
+  usePullDownRefresh(() => {
+    // Handle pull-down refresh
+  })
+
+  return (
+    <View className='index-page'>
+      {/* Page content */}
+    </View>
+  )
 }
 ```
 
-### 4. Layout Pattern
+### 2. Service Layer Pattern
 
-Layouts wrap pages and can be nested:
+API calls are centralized in the services layer:
+
 ```tsx
-// src/app/layout.tsx - Root layout
-export default function RootLayout({ children }: { children: React.ReactNode }) {
-  return (
-    <html lang="en">
-      <body>{children}</body>
-    </html>
-  );
+// services/request.ts - HTTP request utility
+export const request = async <T>(config: RequestConfig): Promise<T> => {
+  // Request/response interceptors
+  // Token management
+  // Error handling
 }
 
-// src/app/dashboard/layout.tsx - Nested layout
-export default function DashboardLayout({ children }: { children: React.ReactNode }) {
-  return (
-    <div className="flex">
-      <Sidebar />
-      <main>{children}</main>
-    </div>
-  );
-}
+// services/api.ts - API definitions
+export const getContentList = (params) => get('/api/content/list', params)
+export const getUserInfo = () => get('/api/user/info')
+```
+
+### 3. Component Organization Pattern
+
+```
+components/
+|-- ui/                # Basic UI components (Button, Card, etc.)
+|-- layout/            # Layout components (Header, Footer)
+|-- business/          # Business components (ContentCard, UserAvatar)
+```
+
+### 4. State Management Pattern
+
+For simple needs:
+- `useState` for local component state
+- `useContext` for shared state
+
+For complex needs (add when necessary):
+- Zustand for client state
+- React Query for server state
+
+### 5. Configuration Pattern
+
+App-level configuration in `app.config.ts`:
+
+```ts
+export default defineAppConfig({
+  pages: [
+    'pages/index/index',
+    'pages/user/index'
+  ],
+  window: {
+    navigationBarTitleText: 'My Mini Program'
+  },
+  tabBar: {
+    list: [
+      { pagePath: 'pages/index/index', text: 'Home' },
+      { pagePath: 'pages/user/index', text: 'User' }
+    ]
+  }
+})
+```
+
+Page-level configuration in `index.config.ts`:
+
+```ts
+export default definePageConfig({
+  navigationBarTitleText: 'Home',
+  enablePullDownRefresh: true
+})
 ```
 
 ## Styling Conventions
 
-### Tailwind CSS Usage
-- Utility classes directly on elements
-- Component composition for repeated patterns
-- Responsive: `sm:`, `md:`, `lg:`, `xl:`
+### Sass Usage
+
+- Use Sass variables for theming
+- Nest selectors for component scoping
+- Use mixins for common patterns
 
 ### Common Patterns
-```tsx
-// Container
-<div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
 
-// Responsive grid
-<div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+```scss
+// Component styles
+.page-container {
+  min-height: 100vh;
+  background-color: #f5f5f5;
+  
+  .header {
+    padding: 30px;
+    background-color: #fff;
+  }
+  
+  .content {
+    margin-top: 20px;
+  }
+}
 
-// Flexbox centering
-<div className="flex items-center justify-center">
+// Utility classes
+.flex-center {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
 ```
 
 ## File Naming Conventions
 
 - Components: PascalCase (`Button.tsx`, `Header.tsx`)
-- Utilities: camelCase (`utils.ts`, `helpers.ts`)
-- Pages/Routes: lowercase (`page.tsx`, `layout.tsx`)
-- Directories: kebab-case (`api-routes/`) or lowercase (`components/`)
+- Pages: lowercase (`index.tsx`, `user.tsx`)
+- Services: camelCase (`request.ts`, `api.ts`)
+- Directories: lowercase (`components/`, `services/`)
 
-## State Management
+## Navigation Patterns
 
-For simple needs:
-- `useState` for local component state
-- `useContext` for shared state
-- Server Components for data fetching
+### Navigate to new page
 
-For complex needs (add when necessary):
-- Zustand for client state
-- React Query for server state
+```tsx
+Taro.navigateTo({
+  url: '/pages/detail/index?id=123'
+})
+```
+
+### Switch tab
+
+```tsx
+Taro.switchTab({
+  url: '/pages/index/index'
+})
+```
+
+### Go back
+
+```tsx
+Taro.navigateBack({
+  delta: 1
+})
+```
+
+## Data Flow
+
+```
+User Action -> Component -> Service -> API -> Backend
+                |
+                v
+              State Update -> UI Re-render
+```
+
+## Error Handling
+
+```tsx
+try {
+  const data = await getContentList({ page: 1, pageSize: 10 })
+  setList(data)
+} catch (error) {
+  Taro.showToast({
+    title: 'Failed to load',
+    icon: 'none'
+  })
+}
+```
+
+## Performance Best Practices
+
+1. **Minimize setData calls** - Batch state updates
+2. **Use subpackages** - Split large apps
+3. **Lazy load images** - Use `lazy-load` attribute
+4. **Avoid deep nesting** - Keep component tree shallow
+5. **Use virtual lists** - For long content lists

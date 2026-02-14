@@ -1,55 +1,66 @@
-# Technical Context: Next.js Starter Template
+# Technical Context: WeChat Mini Program Project
 
 ## Technology Stack
 
-| Technology   | Version | Purpose                         |
-| ------------ | ------- | ------------------------------- |
-| Next.js      | 16.x    | React framework with App Router |
-| React        | 19.x    | UI library                      |
-| TypeScript   | 5.9.x   | Type-safe JavaScript            |
-| Tailwind CSS | 4.x     | Utility-first CSS               |
-| Bun          | Latest  | Package manager & runtime       |
+| Technology | Version | Purpose |
+| ---------- | ------- | ------- |
+| Taro | 3.6.x | Cross-platform Mini Program framework |
+| React | 18.x | UI library |
+| TypeScript | 5.x | Type-safe JavaScript |
+| Sass | 1.x | CSS preprocessor |
+| WeChat Mini Program | - | Target platform |
 
 ## Development Environment
 
 ### Prerequisites
 
-- Bun installed (`curl -fsSL https://bun.sh/install | bash`)
-- Node.js 20+ (for compatibility)
+- Node.js 16+ installed
+- WeChat Developer Tools installed
+- WeChat Mini Program account (with AppID)
 
 ### Commands
 
 ```bash
-bun install        # Install dependencies
-bun dev            # Start dev server (http://localhost:3000)
-bun build          # Production build
-bun start          # Start production server
-bun lint           # Run ESLint
-bun typecheck      # Run TypeScript type checking
+# Navigate to miniprogram directory
+cd miniprogram
+
+# Install dependencies
+npm install
+
+# Development mode - WeChat Mini Program
+npm run dev:weapp
+
+# Production build
+npm run build:weapp
+
+# Type checking
+npm run typecheck
+
+# Linting
+npm run lint
 ```
 
 ## Project Configuration
 
-### Next.js Config (`next.config.ts`)
+### Taro Config (`config/index.ts`)
 
-- App Router enabled
-- Default settings for flexibility
+- Framework: React
+- Compiler: Webpack 5
+- Design width: 750px (standard for Mini Programs)
+- CSS: Sass with pxtransform
 
 ### TypeScript Config (`tsconfig.json`)
 
+- Target: ES2017
+- Module: ESNext
 - Strict mode enabled
-- Path alias: `@/*` → `src/*`
-- Target: ESNext
+- JSX: react-jsx
 
-### Tailwind CSS 4 (`postcss.config.mjs`)
+### WeChat Mini Program Config (`project.config.json`)
 
-- Uses `@tailwindcss/postcss` plugin
-- CSS-first configuration (v4 style)
-
-### ESLint (`eslint.config.mjs`)
-
-- Uses `eslint-config-next`
-- Flat config format
+- AppID: Needs to be configured by user
+- Output directory: `dist/`
+- ES6 transformation: disabled (handled by Taro)
 
 ## Key Dependencies
 
@@ -57,9 +68,12 @@ bun typecheck      # Run TypeScript type checking
 
 ```json
 {
-  "next": "^16.1.3", // Framework
-  "react": "^19.2.3", // UI library
-  "react-dom": "^19.2.3" // React DOM
+  "@tarojs/components": "^3.6.0",
+  "@tarojs/taro": "^3.6.0",
+  "@tarojs/runtime": "^3.6.0",
+  "@tarojs/react": "^3.6.0",
+  "react": "^18.2.0",
+  "react-dom": "^18.2.0"
 }
 ```
 
@@ -67,77 +81,119 @@ bun typecheck      # Run TypeScript type checking
 
 ```json
 {
-  "typescript": "^5.9.3",
-  "@types/node": "^24.10.2",
-  "@types/react": "^19.2.7",
-  "@types/react-dom": "^19.2.3",
-  "@tailwindcss/postcss": "^4.1.17",
-  "tailwindcss": "^4.1.17",
-  "eslint": "^9.39.1",
-  "eslint-config-next": "^16.0.0"
+  "@tarojs/cli": "^3.6.0",
+  "typescript": "^5.2.0",
+  "sass": "^1.69.0",
+  "eslint": "^8.50.0",
+  "eslint-config-taro": "^3.6.0"
 }
 ```
 
 ## File Structure
 
 ```
-/
-├── .gitignore              # Git ignore rules
-├── package.json            # Dependencies and scripts
-├── bun.lock                # Bun lockfile
-├── next.config.ts          # Next.js configuration
-├── tsconfig.json           # TypeScript configuration
-├── postcss.config.mjs      # PostCSS (Tailwind) config
-├── eslint.config.mjs       # ESLint configuration
-├── public/                 # Static assets
-│   └── .gitkeep
-└── src/                    # Source code
-    └── app/                # Next.js App Router
-        ├── layout.tsx      # Root layout
-        ├── page.tsx        # Home page
-        ├── globals.css     # Global styles
-        └── favicon.ico     # Site icon
+miniprogram/
+|-- config/                  # Taro configuration
+|   |-- index.ts             # Main config
+|   |-- dev.ts               # Development config
+|   |-- prod.ts              # Production config
+|
+|-- src/                     # Source code
+|   |-- app.ts               # App entry
+|   |-- app.config.ts        # App config (pages, tabBar, etc.)
+|   |-- app.scss             # Global styles
+|   |
+|   |-- pages/               # Pages
+|   |   |-- index/           # Home page
+|   |   |   |-- index.tsx
+|   |   |   |-- index.config.ts
+|   |   |   |-- index.scss
+|   |   |
+|   |   |-- user/            # User center
+|   |
+|   |-- components/           # Reusable components
+|   |-- services/            # API services
+|   |   |-- request.ts       # HTTP request utility
+|   |   |-- api.ts           # API definitions
+|   |
+|   |-- store/               # State management (add when needed)
+|   |-- utils/               # Utilities (add when needed)
+|
+|-- project.config.json      # WeChat Mini Program config
+|-- tsconfig.json            # TypeScript config
+|-- package.json             # Dependencies
 ```
 
 ## Technical Constraints
 
-### Starting Point
+### Platform Limitations
 
-- Minimal structure - expand as needed
-- No database by default (use recipe to add)
-- No authentication by default (add when needed)
+- Main package size: < 2MB
+- Total package size: < 20MB (with subpackages)
+- No DOM manipulation (not a browser environment)
+- Limited JavaScript APIs (subset of web standards)
 
-### Browser Support
+### Browser Support (H5)
 
-- Modern browsers (ES2020+)
+- Modern browsers (ES2017+)
 - No IE11 support
 
 ## Performance Considerations
 
-### Image Optimization
+### Mini Program Optimization
 
-- Use Next.js `Image` component for optimization
-- Place images in `public/` directory
+- Use subpackages for large apps
+- Minimize `setData` calls
+- Use lazy loading for images
+- Avoid long lists without virtualization
+- Preload critical resources
 
-### Bundle Size
+### Code Splitting
 
-- Tree-shaking enabled by default
-- Tailwind CSS purges unused styles
-
-### Core Web Vitals
-
-- Server Components reduce client JavaScript
-- Streaming and Suspense for better UX
+- Taro supports automatic code splitting
+- Use dynamic imports for large components
+- Configure subpackages in `app.config.ts`
 
 ## Deployment
 
 ### Build Output
 
-- Server-rendered pages by default
-- Can be configured for static export
+- Output directory: `dist/`
+- Platform-specific builds: `dist/weapp/`, `dist/h5/`, etc.
 
 ### Environment Variables
 
-- None required for base template
-- Add as needed for features
-- Use `.env.local` for local development
+- Configure in `config/dev.ts` and `config/prod.ts`
+- Access via `process.env.VARIABLE_NAME`
+
+### WeChat Platform Requirements
+
+- HTTPS required for all API requests
+- Domain whitelist must be configured in WeChat backend
+- User authorization required for sensitive APIs
+
+## API Integration
+
+### Request Utility
+
+Located at `src/services/request.ts`:
+
+- Base URL configuration
+- Token management
+- Request/response interceptors
+- Error handling
+
+### API Definitions
+
+Located at `src/services/api.ts`:
+
+- User APIs (login, profile)
+- Content APIs (list, detail, like, favorite)
+- Comment APIs
+- Search APIs
+
+## Resources
+
+- [Taro Documentation](https://taro-docs.jd.com/)
+- [WeChat Mini Program Documentation](https://developers.weixin.qq.com/miniprogram/dev/framework/)
+- [WeChat Mini Program Design Guidelines](https://developers.weixin.qq.com/miniprogram/design/)
